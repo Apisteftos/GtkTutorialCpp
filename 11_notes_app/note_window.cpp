@@ -141,7 +141,10 @@ void NotesWindow::build_header()
 
     // === EXAMPLE 7: themes ===
     m_header.pack_end(m_theme_switch);
+    m_header.pack_end(m_theme_picker);
     m_theme_switch.set_dark(m_settings.dark);
+    m_theme_picker.select_theme(m_settings.theme);
+    tutorial::signal_theme_changed().connect(sigc::mem_fun(m_bars, &Gtk::DrawingArea::queue_draw));
 }
 
 void NotesWindow::build_sidebar()
@@ -352,6 +355,7 @@ void NotesWindow::save_settings()
 {
     app::Settings settings;
     settings.dark = m_theme_switch.is_dark();
+    settings.theme = m_theme_picker.theme_id();
     get_default_size(settings.width, settings.height);
     settings.sidebar_width = m_paned.get_position();
     if (!app::save(settings, m_settings_path)) {
@@ -461,7 +465,8 @@ void NotesWindow::draw_bars(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
     }
 
     const double slot = static_cast<double>(width) / max_bars;
-    cr->set_source_rgb(0.145, 0.388, 0.922); // accent colour #2563eb
+    const Gdk::RGBA accent = tutorial::accent_color();
+    cr->set_source_rgb(accent.get_red(), accent.get_green(), accent.get_blue());
     for (std::size_t i = first; i < all.size(); ++i) {
         const double bar_height = std::max(3.0, height * static_cast<double>(all[i].text.size()) / longest);
         const double x = slot * static_cast<double>(i - first);

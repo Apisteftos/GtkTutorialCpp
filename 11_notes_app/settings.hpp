@@ -15,6 +15,7 @@ namespace app {
 
 struct Settings {
     bool dark = false;
+    std::string theme = "blue"; // id of the colour theme, see common/themes.hpp
     int width = 900;
     int height = 600;
     int sidebar_width = 280;
@@ -23,8 +24,8 @@ struct Settings {
 inline std::string to_text(const Settings& settings)
 {
     // std::format ignores the locale of the program: no thousands separators.
-    return std::format("dark={}\nwidth={}\nheight={}\nsidebar_width={}\n", settings.dark ? 1 : 0,
-                       settings.width, settings.height, settings.sidebar_width);
+    return std::format("dark={}\ntheme={}\nwidth={}\nheight={}\nsidebar_width={}\n", settings.dark ? 1 : 0,
+                       settings.theme, settings.width, settings.height, settings.sidebar_width);
 }
 
 inline Settings from_text(std::string_view text)
@@ -47,6 +48,8 @@ inline Settings from_text(std::string_view text)
         const std::string value = line.substr(equals + 1);
         if (key == "dark") {
             settings.dark = value == "1";
+        } else if (key == "theme") {
+            settings.theme = value;
         } else if (key == "width") {
             settings.width = number(value, settings.width);
         } else if (key == "height") {

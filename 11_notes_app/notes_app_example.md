@@ -230,7 +230,10 @@ void NotesWindow::build_header()
 
     // === EXAMPLE 7: themes ===
     m_header.pack_end(m_theme_switch);
+    m_header.pack_end(m_theme_picker);
     m_theme_switch.set_dark(m_settings.dark);
+    m_theme_picker.select_theme(m_settings.theme);
+    tutorial::signal_theme_changed().connect(sigc::mem_fun(m_bars, &Gtk::DrawingArea::queue_draw));
 }
 
 void NotesWindow::build_sidebar()
@@ -441,6 +444,7 @@ void NotesWindow::save_settings()
 {
     app::Settings settings;
     settings.dark = m_theme_switch.is_dark();
+    settings.theme = m_theme_picker.theme_id();
     get_default_size(settings.width, settings.height);
     settings.sidebar_width = m_paned.get_position();
     if (!app::save(settings, m_settings_path)) {
@@ -550,7 +554,8 @@ void NotesWindow::draw_bars(const Cairo::RefPtr<Cairo::Context>& cr, int width, 
     }
 
     const double slot = static_cast<double>(width) / max_bars;
-    cr->set_source_rgb(0.145, 0.388, 0.922); // accent colour #2563eb
+    const Gdk::RGBA accent = tutorial::accent_color();
+    cr->set_source_rgb(accent.get_red(), accent.get_green(), accent.get_blue());
     for (std::size_t i = first; i < all.size(); ++i) {
         const double bar_height = std::max(3.0, height * static_cast<double>(all[i].text.size()) / longest);
         const double x = slot * static_cast<double>(i - first);
@@ -658,11 +663,14 @@ int main()
     // --- settings ---
     app::Settings settings;
     settings.dark = true;
+    settings.theme = "dracula";
     settings.width = 1000;
     settings.sidebar_width = 333;
     expect("settings save", app::save(settings, folder / "cfg" / "settings.conf"));
     const app::Settings loaded = app::load(folder / "cfg" / "settings.conf");
     expect("settings round trip", loaded.dark && loaded.width == 1000 && loaded.sidebar_width == 333);
+    expect("theme is saved", loaded.theme == "dracula");
+    expect("default theme is blue", app::Settings{}.theme == "blue");
     expect("missing settings give defaults", !app::load(folder / "x.conf").dark);
     expect("settings are clamped", app::from_text("width=5\nsidebar_width=99999\n").width == 400);
     expect("sidebar is clamped", app::from_text("sidebar_width=99999\n").sidebar_width == 800);
@@ -921,6 +929,7 @@ private:
 
 #include "note_store.hpp"
 #include "settings.hpp"
+#include "theme_picker.hpp"
 #include "theme_switch.hpp"
 
 // One row of the list. The list model needs objects, so every note
@@ -997,6 +1006,7 @@ private:
     Gtk::Button m_delete_button;
     Gtk::MenuButton m_menu_button;
     tutorial::ThemeSwitch m_theme_switch;
+    tutorial::ThemePicker m_theme_picker;
 
     Gtk::Box m_root{Gtk::Orientation::VERTICAL};
     Gtk::Paned m_paned{Gtk::Orientation::HORIZONTAL};
@@ -1051,6 +1061,7 @@ namespace app {
 
 struct Settings {
     bool dark = false;
+    std::string theme = "blue"; // id of the colour theme, see common/themes.hpp
     int width = 900;
     int height = 600;
     int sidebar_width = 280;
@@ -1059,8 +1070,8 @@ struct Settings {
 inline std::string to_text(const Settings& settings)
 {
     // std::format ignores the locale of the program: no thousands separators.
-    return std::format("dark={}\nwidth={}\nheight={}\nsidebar_width={}\n", settings.dark ? 1 : 0,
-                       settings.width, settings.height, settings.sidebar_width);
+    return std::format("dark={}\ntheme={}\nwidth={}\nheight={}\nsidebar_width={}\n", settings.dark ? 1 : 0,
+                       settings.theme, settings.width, settings.height, settings.sidebar_width);
 }
 
 inline Settings from_text(std::string_view text)
@@ -1083,6 +1094,8 @@ inline Settings from_text(std::string_view text)
         const std::string value = line.substr(equals + 1);
         if (key == "dark") {
             settings.dark = value == "1";
+        } else if (key == "theme") {
+            settings.theme = value;
         } else if (key == "width") {
             settings.width = number(value, settings.width);
         } else if (key == "height") {
@@ -1220,7 +1233,7 @@ of the example that explains it.
 | 04 | `SearchEntry` filters the list while typing |
 | 05 | `ListView` with a `ListStore` and a row factory |
 | 06 | `Gio::Menu`, actions, shortcuts, `AlertDialog`, `FileDialog`, `AboutDialog` |
-| 07 | `ThemeSwitch` and the shared style sheet |
+| 07 | `ThemeSwitch`, `ThemePicker` with 14 colour themes, and the shared style sheet |
 | 08 | `DrawingArea`: one bar per note |
 | 09 | `std::jthread`, `Glib::Dispatcher` and `std::atomic` for the export |
 | 10 | settings file, install rules, `.desktop` file, icon, CPack |
@@ -1245,6 +1258,12 @@ with such a locale.
 never touches the store or a widget. It reports progress through an atomic number and the
 dispatcher. The thread is the last member of the window, so closing the window stops
 and joins it safely (see example 09).
+
+**Themes.** The header bar has the theme list and the dark mode switch from example 07.
+Both choices are part of `app::Settings` (`theme` is the id of the theme, for example
+`dracula`) and come back at the next start. The note bars are drawn with Cairo, so they
+take the accent colour from `tutorial::accent_color()` and are drawn again when the
+theme changes.
 
 **Folders for the data.** Notes go to `Glib::get_user_data_dir()`, settings to
 `Glib::get_user_config_dir()`. Both follow `XDG_DATA_HOME` and `XDG_CONFIG_HOME`, which is

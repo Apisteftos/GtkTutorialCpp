@@ -11,6 +11,7 @@
 
 #include "note_store.hpp"
 #include "settings.hpp"
+#include "theme_picker.hpp"
 #include "theme_switch.hpp"
 
 // One row of the list. The list model needs objects, so every note
@@ -87,6 +88,7 @@ private:
     Gtk::Button m_delete_button;
     Gtk::MenuButton m_menu_button;
     tutorial::ThemeSwitch m_theme_switch;
+    tutorial::ThemePicker m_theme_picker;
 
     Gtk::Box m_root{Gtk::Orientation::VERTICAL};
     Gtk::Paned m_paned{Gtk::Orientation::HORIZONTAL};

@@ -93,11 +93,14 @@ int main()
     // --- settings ---
     app::Settings settings;
     settings.dark = true;
+    settings.theme = "dracula";
     settings.width = 1000;
     settings.sidebar_width = 333;
     expect("settings save", app::save(settings, folder / "cfg" / "settings.conf"));
     const app::Settings loaded = app::load(folder / "cfg" / "settings.conf");
     expect("settings round trip", loaded.dark && loaded.width == 1000 && loaded.sidebar_width == 333);
+    expect("theme is saved", loaded.theme == "dracula");
+    expect("default theme is blue", app::Settings{}.theme == "blue");
     expect("missing settings give defaults", !app::load(folder / "x.conf").dark);
     expect("settings are clamped", app::from_text("width=5\nsidebar_width=99999\n").width == 400);
     expect("sidebar is clamped", app::from_text("sidebar_width=99999\n").sidebar_width == 800);
