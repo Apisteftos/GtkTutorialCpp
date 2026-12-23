@@ -65,3 +65,24 @@ button {
 button.circular {
     border-radius: 9999px;
 }
+
+/* --- Calculator keypad (03) --- */
+.display {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.keypad button {
+    min-width: 48px;
+    min-height: 44px;
+    font-size: 120%;
+}
+
+button.operator {
+    background-image: none;
+    background-color: alpha(#2563eb, 0.2);
+}
+
+button.operator:hover {
+    background-color: alpha(#2563eb, 0.32);
+}

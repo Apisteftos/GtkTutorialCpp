@@ -182,6 +182,17 @@ function(add_tutorial_example target)
         target_compile_options(${target} PRIVATE -Werror)
     endif()
 endfunction()
+
+# add_tutorial_test(<target> <sources...>)
+# A small test program without GTK. It is run by CTest.
+function(add_tutorial_test target)
+    add_executable(${target} ${ARGN})
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    if(TUTORIAL_WERROR)
+        target_compile_options(${target} PRIVATE -Werror)
+    endif()
+    add_test(NAME ${target} COMMAND ${target})
+endfunction()
 ```
 
 ## Explanation
