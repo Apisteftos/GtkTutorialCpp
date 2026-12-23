@@ -15,6 +15,7 @@
 
 #include "chart_data.hpp"
 #include "style.hpp"
+#include "theme_picker.hpp"
 #include "theme_switch.hpp"
 
 class ChartWindow : public Gtk::ApplicationWindow {
@@ -22,12 +23,16 @@ public:
     ChartWindow()
     {
         tutorial::load_style();
+        // Cairo drawing is not touched by CSS. When the theme changes, the
+        // chart has to be drawn again to get the new accent colour.
+        tutorial::signal_theme_changed().connect(sigc::mem_fun(m_area, &Gtk::DrawingArea::queue_draw));
 
         set_title("Live Chart");
         set_default_size(640, 420);
         set_titlebar(m_header);
 
         m_header.pack_end(m_theme_switch);
+        m_header.pack_end(m_theme_picker);
 
         m_pause.set_icon_name("media-playback-pause-symbolic");
         m_pause.set_tooltip_text("Pause or continue");
@@ -114,6 +119,7 @@ private:
         constexpr double bottom = 8.0;
 
         const Gdk::RGBA text = m_area.get_color();
+        const Gdk::RGBA accent = tutorial::accent_color(); // follows the colour theme
         const double plot_w = width - left - right;
         const double plot_h = height - top - bottom;
         if (plot_w <= 0 || plot_h <= 0) {
@@ -155,12 +161,12 @@ private:
         }
         cr->line_to(first_x + dx * static_cast<double>(values.size() - 1), top + plot_h);
         cr->close_path();
-        cr->set_source_rgba(0.145, 0.388, 0.922, 0.18); // accent colour #2563eb
+        cr->set_source_rgba(accent.get_red(), accent.get_green(), accent.get_blue(), 0.18);
         cr->fill();
 
         cr->set_line_width(2.5);
         cr->set_line_join(Cairo::Context::LineJoin::ROUND);
-        cr->set_source_rgb(0.145, 0.388, 0.922);
+        cr->set_source_rgb(accent.get_red(), accent.get_green(), accent.get_blue());
         for (std::size_t i = 0; i < values.size(); ++i) {
             const double x = first_x + dx * static_cast<double>(i);
             if (i == 0) {
@@ -174,6 +180,7 @@ private:
 
     Gtk::HeaderBar m_header;
     tutorial::ThemeSwitch m_theme_switch;
+    tutorial::ThemePicker m_theme_picker;
     Gtk::Button m_pause;
     Gtk::Button m_clear;
     Gtk::Box m_card{Gtk::Orientation::VERTICAL, 12};
