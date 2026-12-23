@@ -2,7 +2,11 @@
    Works with GTK 4.14 and newer: no CSS variables, no libadwaita.
    Colours that must work in light and dark mode use the current text
    colour with some transparency, so both themes stay readable.
-   The one accent colour is #2563eb. */
+   Colours of the active theme are placeholders between two at-signs:
+   accent, accent_hover, accent_active and on_accent, and for themes with
+   a palette also background, surface and text. tutorial::make_css()
+   (common/themes.hpp) fills them in, so this file is a template and not
+   valid CSS on its own. The default theme has the accent colour #2563eb. */
 
 /* --- Spacing helpers (6, 12 and 18 px) --- */
 .pad-6  { padding: 6px; }
@@ -40,22 +44,22 @@ headerbar {
 button.suggested-action,
 button.suggested-action:focus {
     background-image: none;
-    background-color: #2563eb;
-    color: #ffffff;
+    background-color: @accent@;
+    color: @on_accent@;
     border-radius: 8px;
 }
 
 button.suggested-action:hover {
-    background-color: #1d4ed8;
+    background-color: @accent_hover@;
 }
 
 button.suggested-action:active {
-    background-color: #1e40af;
+    background-color: @accent_active@;
 }
 
 button.suggested-action:disabled {
-    background-color: alpha(#2563eb, 0.4);
-    color: alpha(#ffffff, 0.8);
+    background-color: alpha(@accent@, 0.4);
+    color: alpha(@on_accent@, 0.8);
 }
 
 button {
@@ -80,25 +84,25 @@ button.circular {
 
 button.operator {
     background-image: none;
-    background-color: alpha(#2563eb, 0.2);
+    background-color: alpha(@accent@, 0.2);
 }
 
 button.operator:hover {
-    background-color: alpha(#2563eb, 0.32);
+    background-color: alpha(@accent@, 0.32);
 }
 
 /* --- Input widgets (04) --- */
 switch:checked {
     background-image: none;
-    background-color: #2563eb;
+    background-color: @accent@;
 }
 
 check:checked,
 radio:checked {
     background-image: none;
-    background-color: #2563eb;
-    border-color: #2563eb;
-    color: #ffffff;
+    background-color: @accent@;
+    border-color: @accent@;
+    color: @on_accent@;
 }
 
 /* --- Lists and tables (05) --- */
@@ -113,8 +117,8 @@ radio:checked {
 
 listview row:selected,
 listview row:selected:focus {
-    background-color: #2563eb;
-    color: #ffffff;
+    background-color: @accent@;
+    color: @on_accent@;
 }
 
 /* --- Text viewer zoom levels (06) --- */
@@ -126,7 +130,7 @@ listview row:selected:focus {
 
 /* --- Themes (07) --- */
 .tag {
-    background-color: alpha(#2563eb, 0.2);
+    background-color: alpha(@accent@, 0.2);
     border-radius: 9999px;
     padding: 2px 12px;
     font-weight: 600;
@@ -134,7 +138,9 @@ listview row:selected:focus {
 
 progressbar progress {
     background-image: none;
-    background-color: #2563eb;
+    background-color: @accent@;
+    border-color: transparent;
+    box-shadow: none;
     border-radius: 9999px;
 }
 
@@ -144,10 +150,126 @@ progressbar trough {
 
 scale highlight {
     background-image: none;
-    background-color: #2563eb;
+    background-color: @accent@;
+    border-color: transparent;
 }
 
 /* --- Notes app (11) --- */
 .note-row {
     padding: 6px 12px;
 }
+
+/* --- Themes with a palette (07) ---
+   Only used by themes that bring their own colours. The block is removed
+   for the themes that only change the accent colour. */
+/* palette:begin */
+window,
+dialog,
+.background {
+    background-color: @background@;
+    color: @text@;
+}
+
+headerbar {
+    background-image: none;
+    background-color: @surface@;
+    color: @text@;
+    border-bottom: 1px solid alpha(@text@, 0.2);
+    box-shadow: none;
+}
+
+button:not(.suggested-action):not(.destructive-action):not(.operator):not(.minimize):not(.maximize):not(.close) {
+    background-image: none;
+    background-color: @surface@;
+    color: @text@;
+    border: 1px solid alpha(@text@, 0.2);
+    box-shadow: none;
+}
+
+button:not(.suggested-action):not(.destructive-action):not(.operator):not(.minimize):not(.maximize):not(.close):hover {
+    background-color: alpha(@text@, 0.14);
+}
+
+button:not(.suggested-action):not(.destructive-action):not(.operator):not(.minimize):not(.maximize):not(.close):active,
+button:not(.suggested-action):not(.destructive-action):not(.operator):not(.minimize):not(.maximize):not(.close):checked {
+    background-color: alpha(@text@, 0.24);
+}
+
+button.destructive-action {
+    background-image: none;
+    background-color: #c01c28;
+    color: #ffffff;
+    border-radius: 8px;
+}
+
+entry,
+spinbutton,
+textview,
+textview text {
+    background-image: none;
+    background-color: @surface@;
+    color: @text@;
+}
+
+entry,
+spinbutton {
+    border: 1px solid alpha(@text@, 0.2);
+}
+
+popover > contents,
+popover.background > contents {
+    background-color: @surface@;
+    color: @text@;
+    border: 1px solid alpha(@text@, 0.2);
+}
+
+modelbutton:hover,
+row:hover {
+    background-color: alpha(@text@, 0.12);
+}
+
+listview,
+columnview,
+list {
+    background-color: @surface@;
+    color: @text@;
+}
+
+separator {
+    background-color: alpha(@text@, 0.2);
+}
+
+check,
+radio {
+    background-image: none;
+    background-color: @surface@;
+    border: 1px solid alpha(@text@, 0.45);
+    color: @text@;
+}
+
+switch {
+    background-image: none;
+    background-color: alpha(@text@, 0.22);
+    color: @text@;
+}
+
+switch slider {
+    background-image: none;
+    background-color: @text@;
+}
+
+scale trough,
+progressbar trough {
+    background-image: none;
+    background-color: alpha(@text@, 0.2);
+}
+
+scrollbar slider {
+    background-color: alpha(@text@, 0.4);
+}
+
+tooltip {
+    background-color: @surface@;
+    color: @text@;
+}
+/* palette:end */

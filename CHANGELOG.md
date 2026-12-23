@@ -5,6 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- 14 colour themes: Blue (default), Violet, Green, Dracula, Nord, Tokyo Night, Catppuccin
+  Mocha, Catppuccin Latte, Gruvbox Dark, Solarized Light, One Dark, Rose Pine, GitHub Dark
+  and Everforest Dark. A drop-down list in the header bar of examples 07, 08 and 11 chooses
+  the theme. Example 11 saves the choice.
+- `common/themes.hpp` (the theme list, colour maths and CSS generation without GTK code),
+  `common/theme_picker.hpp`, and a test of all themes for readable text (`themes_test`).
+- The environment variable `GTKTUTORIAL_THEME` starts any example with a theme.
+- `docs/themes.png` with all themes.
+
+### Changed
+- `common/style.css` is now a template: the accent colour and the palette colours are
+  placeholders that are filled in for the chosen theme.
+- The chart in example 08 and the note bars in example 11 use the accent colour of the theme.
+- The dark mode switch is disabled while a theme with its own light or dark palette is active.
+- `scripts/test_all.sh` also runs example 07 once with every theme.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added

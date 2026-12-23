@@ -73,6 +73,20 @@ for dir in $examples; do
     fi
 done
 
+# Every colour theme must load without CSS errors. The variable
+# GTKTUTORIAL_THEME chooses the theme of a run (see common/style.hpp).
+if echo "$examples" | grep -q '^07_'; then
+    echo "  every colour theme in 07_css_and_themes"
+    for theme in $(sed -n 's/^    {"\([a-z-]*\)".*/\1/p' common/themes.hpp); do
+        log=$build/theme_$theme.log
+        GTKTUTORIAL_THEME=$theme xvfb-run -a "$0" --run-app "$build/07_css_and_themes/css_and_themes" "$log"
+        if grep -E 'WARNING|CRITICAL|\*\*:|[Tt]heme parser' "$log"; then
+            echo "warnings found with the theme $theme"
+            false
+        fi
+    done
+fi
+
 # --- 4 ---
 step "4. Unit tests (CTest)"
 ctest --test-dir "$build" --output-on-failure

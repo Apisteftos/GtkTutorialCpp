@@ -11,6 +11,12 @@ Dark mode (examples 07 to 11 have a switch in the header bar):
 
 ![Dark mode](docs/dark.png)
 
+14 colour themes (Blue, Violet, Green, Dracula, Nord, Tokyo Night, Catppuccin
+Mocha and Latte, Gruvbox Dark, Solarized Light, One Dark, Rose Pine, GitHub Dark and
+Everforest Dark), chosen from a list in the header bar of examples 07, 08 and 11:
+
+![Colour themes](docs/themes.png)
+
 | Folder | Topic |
 | --- | --- |
 | [01_first_window](01_first_window/first_window_example.md) | Application, window, header bar |
@@ -19,7 +25,7 @@ Dark mode (examples 07 to 11 have a switch in the header bar):
 | [04_input_widgets](04_input_widgets/input_widgets_example.md) | Registration form and validation |
 | [05_lists_and_tables](05_lists_and_tables/lists_and_tables_example.md) | Book list with ColumnView, sorting and search |
 | [06_menus_and_dialogs](06_menus_and_dialogs/menus_and_dialogs_example.md) | Text viewer with actions, menus and dialogs |
-| [07_css_and_themes](07_css_and_themes/css_and_themes_example.md) | Theme switcher, CSS at run time |
+| [07_css_and_themes](07_css_and_themes/css_and_themes_example.md) | Dark mode switch, 14 colour themes, CSS at run time |
 | [08_custom_drawing](08_custom_drawing/custom_drawing_example.md) | Live line chart with Cairo |
 | [09_threads](09_threads/threads_example.md) | Progress bar with `std::jthread` and `Glib::Dispatcher` |
 | [10_settings_and_packaging](10_settings_and_packaging/settings_and_packaging_example.md) | Saved settings, icon, `.desktop` file, `.deb` with CPack |
