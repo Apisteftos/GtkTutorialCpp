@@ -111,8 +111,8 @@ radio:checked {
     padding: 0 12px;
 }
 
-columnview listview row:selected,
-columnview listview row:selected:focus {
+listview row:selected,
+listview row:selected:focus {
     background-color: #2563eb;
     color: #ffffff;
 }
@@ -145,4 +145,9 @@ progressbar trough {
 scale highlight {
     background-image: none;
     background-color: #2563eb;
+}
+
+/* --- Notes app (11) --- */
+.note-row {
+    padding: 6px 12px;
 }

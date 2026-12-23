@@ -9,9 +9,18 @@ with the goal, screenshot, full code, explanation and reference.
 | --- | --- |
 | [01_first_window](01_first_window/first_window_example.md) | Application, window, header bar |
 | [02_buttons_and_signals](02_buttons_and_signals/buttons_and_signals_example.md) | Click counter, signals |
+| [03_layouts](03_layouts/layouts_example.md) | Calculator keypad with Box and Grid |
+| [04_input_widgets](04_input_widgets/input_widgets_example.md) | Registration form and validation |
+| [05_lists_and_tables](05_lists_and_tables/lists_and_tables_example.md) | Book list with ColumnView, sorting and search |
+| [06_menus_and_dialogs](06_menus_and_dialogs/menus_and_dialogs_example.md) | Text viewer with actions, menus and dialogs |
+| [07_css_and_themes](07_css_and_themes/css_and_themes_example.md) | Theme switcher, CSS at run time |
+| [08_custom_drawing](08_custom_drawing/custom_drawing_example.md) | Live line chart with Cairo |
+| [09_threads](09_threads/threads_example.md) | Progress bar with `std::jthread` and `Glib::Dispatcher` |
+| [10_settings_and_packaging](10_settings_and_packaging/settings_and_packaging_example.md) | Saved settings, icon, `.desktop` file, `.deb` with CPack |
+| [11_notes_app](11_notes_app/notes_app_example.md) | Final project that combines 01 to 10 |
 
-More folders follow: layouts, input widgets, lists, menus and dialogs, CSS and themes,
-custom drawing, threads, settings and packaging, and a final notes app.
+All examples share one look: `common/style.css` is compiled into every program, with light and dark mode.
+Some folders have a small test (`ctest`) for logic that does not need a window.
 
 ## Build
 
@@ -31,9 +40,12 @@ Every example folder also builds on its own, for example
 scripts/test_all.sh
 ```
 
-The script builds everything with warnings as errors, starts each app under Xvfb,
-runs the unit tests and checks that the code in the md files matches the sources.
-It needs `xvfb-run`, `python3` and `dpkg-deb`.
+The script builds everything with warnings as errors (all examples together and each folder on its
+own), starts each app under Xvfb, runs the unit tests, checks that the code in the md files matches
+the sources, builds the `.deb` of folder 10 and scans the files for personal data.
+It needs `xvfb-run`, `python3`, `dpkg-deb` and `dpkg-shlibdeps`.
+
+`scripts/shot.sh` starts an example under Xvfb, replays `xdotool` actions and saves a screenshot.
 
 ## License
 

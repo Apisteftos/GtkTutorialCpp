@@ -27,7 +27,7 @@ mode=${3:-light}
 actions=$SHOT_ACTIONS
 
 run() {
-    export XDG_CONFIG_HOME=${SHOT_CONFIG:-$(mktemp -d)} GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_DEBUG=no-portals
+    export XDG_CONFIG_HOME=${SHOT_CONFIG:-$(mktemp -d)} XDG_DATA_HOME=${SHOT_CONFIG:-$(mktemp -d)}/data GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_DEBUG=no-portals
     if [ "$mode" = dark ]; then
         export GTK_THEME=Adwaita:dark
     fi
@@ -56,7 +56,7 @@ run() {
         case "$cmd" in
             click) xdotool mousemove --window "$wid" "$a" "$b" click 1; sleep 0.4 ;;
             key)   xdotool key "$a"; sleep 0.4 ;;
-            type)  xdotool type --delay 40 "$a${b:+ $b}"; sleep 0.4 ;;
+            type)  xdotool type --delay 40 -- "$a${b:+ $b}"; sleep 0.4 ;;
             sleep) sleep "$a" ;;
             focus) xdotool search --name "$a${b:+ $b}" windowfocus 2> /dev/null || true; sleep 0.3 ;;
             snap)  import -window root "$a" ;;

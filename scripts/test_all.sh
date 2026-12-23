@@ -13,7 +13,7 @@ cd "$root"
 if [ "${1:-}" = "--run-app" ]; then
     exe=$2
     log=$3
-    export XDG_CONFIG_HOME=$root/build-test/xdg-config
+    export XDG_CONFIG_HOME=$root/build-test/xdg-config XDG_DATA_HOME=$root/build-test/xdg-data
     export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_DEBUG=no-portals
     "$exe" > "$log" 2>&1 &
     pid=$!
@@ -82,16 +82,23 @@ step "5. Code in the md files matches the source files"
 python3 scripts/check_md.py
 
 # --- 6 ---
-step "6. Debian package of folder 10"
-deb_dir=$(echo "$examples" | grep '^10_' || true)
-if [ -n "$deb_dir" ]; then
+step "6. Debian packages of folders 10 and 11 (inspected, not installed)"
+deb_dirs=$(echo "$examples" | grep -E '^(10|11)_' || true)
+if [ -z "$deb_dirs" ]; then
+    echo "  folders 10 and 11 do not exist yet, skipped"
+fi
+for deb_dir in $deb_dirs; do
+    echo "  $deb_dir"
+    rm -f "$build-single/$deb_dir"/*.deb
     (cd "$build-single/$deb_dir" && cpack -G DEB > /dev/null)
     deb=$(ls "$build-single/$deb_dir"/*.deb)
     dpkg-deb -I "$deb"
-    dpkg-deb -c "$deb"
-else
-    echo "  folder 10 does not exist yet, skipped"
-fi
+    contents=$(dpkg-deb -c "$deb")
+    echo "$contents"
+    for wanted in 'usr/bin/' 'usr/share/applications/.*\.desktop' 'usr/share/icons/hicolor/scalable/apps/.*\.svg'; do
+        echo "$contents" | grep -qE "$wanted" || { echo "the package has no file matching $wanted"; false; }
+    done
+done
 
 # --- 7 ---
 step "7. Personal data and forbidden words in tracked files"
