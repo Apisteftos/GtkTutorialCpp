@@ -10,6 +10,8 @@
 #   type TEXT     type text
 #   sleep SECONDS wait
 #   size W H      resize the window
+#   focus TITLE   give the keyboard focus to the window with this title (a dialog)
+#   snap FILE     save a screenshot of the whole screen (shows menus and dialogs)
 set -euo pipefail
 
 if [ "${1:-}" != "--inner" ]; then
@@ -25,12 +27,13 @@ mode=${3:-light}
 actions=$SHOT_ACTIONS
 
 run() {
-    export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1
+    export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_DEBUG=no-portals
     if [ "$mode" = dark ]; then
         export GTK_THEME=Adwaita:dark
     fi
     "$exe" > /dev/null 2>&1 &
     pid=$!
+    trap 'kill "$pid" 2> /dev/null || true' EXIT
     wid=""
     for _ in $(seq 1 50); do
         # The program also owns a tiny helper window; take the real one.
@@ -52,9 +55,11 @@ run() {
         [ -z "${cmd:-}" ] && continue
         case "$cmd" in
             click) xdotool mousemove --window "$wid" "$a" "$b" click 1; sleep 0.4 ;;
-            key)   xdotool key --window "$wid" "$a"; sleep 0.4 ;;
-            type)  xdotool type --window "$wid" --delay 40 "$a${b:+ $b}"; sleep 0.4 ;;
+            key)   xdotool key "$a"; sleep 0.4 ;;
+            type)  xdotool type --delay 40 "$a${b:+ $b}"; sleep 0.4 ;;
             sleep) sleep "$a" ;;
+            focus) xdotool search --name "$a${b:+ $b}" windowfocus 2> /dev/null || true; sleep 0.3 ;;
+            snap)  import -window root "$a" ;;
             size)  xdotool windowsize "$wid" "$a" "$b"; sleep 0.8 ;;
         esac
     done <<< "$actions"
