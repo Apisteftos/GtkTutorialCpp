@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Starts one example under Xvfb, replays a few xdotool actions and saves
+# a screenshot of the window.
+#
+# Usage: scripts/shot.sh <executable> <output.png> [light|dark] < actions
+#
+# Action lines (read from standard input, positions are relative to the window):
+#   click X Y     move the mouse and click
+#   key NAME      press a key (xdotool key names)
+#   type TEXT     type text
+#   sleep SECONDS wait
+#   size W H      resize the window
+set -euo pipefail
+
+if [ "${1:-}" != "--inner" ]; then
+    actions=$(cat || true)
+    export SHOT_ACTIONS=$actions
+    exec xvfb-run -a -s "-screen 0 1280x800x24" "$0" --inner "$@"
+fi
+shift
+
+exe=$1
+out=$2
+mode=${3:-light}
+actions=$SHOT_ACTIONS
+
+run() {
+    export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1
+    if [ "$mode" = dark ]; then
+        export GTK_THEME=Adwaita:dark
+    fi
+    "$exe" > /dev/null 2>&1 &
+    pid=$!
+    wid=""
+    for _ in $(seq 1 50); do
+        wid=$(xdotool search --pid "$pid" 2> /dev/null | tail -n 1 || true)
+        [ -n "$wid" ] && break
+        sleep 0.1
+    done
+    [ -n "$wid" ] || { echo "no window found" >&2; kill "$pid"; exit 1; }
+    sleep 1
+    xdotool windowfocus "$wid" 2> /dev/null || true
+
+    while read -r cmd a b; do
+        [ -z "${cmd:-}" ] && continue
+        case "$cmd" in
+            click) xdotool mousemove --window "$wid" "$a" "$b" click 1; sleep 0.4 ;;
+            key)   xdotool key --window "$wid" "$a"; sleep 0.4 ;;
+            type)  xdotool type --window "$wid" --delay 40 "$a${b:+ $b}"; sleep 0.4 ;;
+            sleep) sleep "$a" ;;
+            size)  xdotool windowsize "$wid" "$a" "$b"; sleep 0.8 ;;
+        esac
+    done <<< "$actions"
+
+    sleep 0.5
+    import -window "$wid" "$out"
+    kill "$pid" 2> /dev/null || true
+    wait "$pid" 2> /dev/null || true
+}
+run

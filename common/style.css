@@ -1,0 +1,67 @@
+/* Shared style for all examples.
+   Works with GTK 4.14 and newer: no CSS variables, no libadwaita.
+   Colours that must work in light and dark mode use the current text
+   colour with some transparency, so both themes stay readable.
+   The one accent colour is #2563eb. */
+
+/* --- Spacing helpers (6, 12 and 18 px) --- */
+.pad-6  { padding: 6px; }
+.pad-12 { padding: 12px; }
+.pad-18 { padding: 18px; }
+
+/* --- Cards --- */
+.card {
+    background-color: alpha(currentColor, 0.06);
+    border: 1px solid alpha(currentColor, 0.14);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.card-title {
+    font-weight: 700;
+    font-size: 110%;
+}
+
+.dim {
+    opacity: 0.7;
+}
+
+.big-number {
+    font-size: 56px;
+    font-weight: 800;
+}
+
+/* --- Header bar --- */
+headerbar {
+    padding: 0 6px;
+}
+
+/* --- Accent colour --- */
+button.suggested-action,
+button.suggested-action:focus {
+    background-image: none;
+    background-color: #2563eb;
+    color: #ffffff;
+    border-radius: 8px;
+}
+
+button.suggested-action:hover {
+    background-color: #1d4ed8;
+}
+
+button.suggested-action:active {
+    background-color: #1e40af;
+}
+
+button.suggested-action:disabled {
+    background-color: alpha(#2563eb, 0.4);
+    color: alpha(#ffffff, 0.8);
+}
+
+button {
+    border-radius: 8px;
+}
+
+button.circular {
+    border-radius: 9999px;
+}
