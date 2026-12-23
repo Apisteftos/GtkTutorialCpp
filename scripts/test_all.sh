@@ -13,6 +13,7 @@ cd "$root"
 if [ "${1:-}" = "--run-app" ]; then
     exe=$2
     log=$3
+    export XDG_CONFIG_HOME=$root/build-test/xdg-config
     export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_DEBUG=no-portals
     "$exe" > "$log" 2>&1 &
     pid=$!
@@ -58,7 +59,11 @@ step "3. Start every app for 5 seconds under Xvfb"
 for dir in $examples; do
     name=${dir#*_}
     exe=$build/$dir/$name
-    [ -x "$exe" ] || { echo "executable not found: $exe"; false; }
+    if [ ! -x "$exe" ]; then
+        # An example may set another OUTPUT_NAME: take the program that is not a test.
+        exe=$(find "$build/$dir" -maxdepth 1 -type f -executable ! -name '*_test' | head -n 1)
+    fi
+    [ -x "$exe" ] || { echo "executable not found in $build/$dir"; false; }
     log=$build/$name.log
     echo "  $dir"
     xvfb-run -a "$0" --run-app "$exe" "$log"
@@ -80,8 +85,8 @@ python3 scripts/check_md.py
 step "6. Debian package of folder 10"
 deb_dir=$(echo "$examples" | grep '^10_' || true)
 if [ -n "$deb_dir" ]; then
-    (cd "$build/$deb_dir" && cpack -G DEB > /dev/null)
-    deb=$(ls "$build/$deb_dir"/*.deb)
+    (cd "$build-single/$deb_dir" && cpack -G DEB > /dev/null)
+    deb=$(ls "$build-single/$deb_dir"/*.deb)
     dpkg-deb -I "$deb"
     dpkg-deb -c "$deb"
 else

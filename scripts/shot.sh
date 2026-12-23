@@ -27,7 +27,7 @@ mode=${3:-light}
 actions=$SHOT_ACTIONS
 
 run() {
-    export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_DEBUG=no-portals
+    export XDG_CONFIG_HOME=${SHOT_CONFIG:-$(mktemp -d)} GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_DEBUG=no-portals
     if [ "$mode" = dark ]; then
         export GTK_THEME=Adwaita:dark
     fi

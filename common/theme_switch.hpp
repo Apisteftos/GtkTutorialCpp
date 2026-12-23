@@ -26,6 +26,10 @@ public:
         });
     }
 
+    // Read or set the switch, for example to restore a saved choice.
+    bool is_dark() const { return m_switch.get_active(); }
+    void set_dark(bool dark) { m_switch.set_active(dark); }
+
 private:
     Gtk::Image m_icon;
     Gtk::Switch m_switch;

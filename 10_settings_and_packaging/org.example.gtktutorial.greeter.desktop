@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Greeter
+Comment=Small example for saved settings and packaging
+Exec=greeter
+Icon=org.example.gtktutorial.greeter
+Terminal=false
+Categories=Utility;GTK;
+StartupNotify=true
