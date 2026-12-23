@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <charconv>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -35,13 +36,11 @@ inline std::string to_text(const Settings& settings)
     std::ranges::replace(greeting, '\n', ' ');
     std::ranges::replace(greeting, '\r', ' ');
 
-    std::ostringstream out;
-    out << "dark=" << (settings.dark ? 1 : 0) << '\n'
-        << "text_size=" << settings.text_size << '\n'
-        << "greeting=" << greeting << '\n'
-        << "width=" << settings.width << '\n'
-        << "height=" << settings.height << '\n';
-    return out.str();
+    // std::format ignores the locale of the program, so a number never gets
+    // a thousands separator (glibmm sets the locale of a GTK program).
+    return std::format("dark={}\ntext_size={}\ngreeting={}\nwidth={}\nheight={}\n",
+                       settings.dark ? 1 : 0, settings.text_size, greeting, settings.width,
+                       settings.height);
 }
 
 namespace detail {

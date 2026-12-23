@@ -2,6 +2,7 @@
 // so it can be tested without a window (see calculator_test.cpp).
 #pragma once
 
+#include <charconv>
 #include <format>
 #include <string>
 
@@ -99,7 +100,14 @@ public:
 private:
     static constexpr std::size_t max_length = 14;
 
-    double value() const { return std::stod(m_text); }
+    // std::from_chars always reads "0.5" with a dot. std::stod would use the
+    // decimal separator of the user's locale and misread the text.
+    double value() const
+    {
+        double result = 0.0;
+        std::from_chars(m_text.data(), m_text.data() + m_text.size(), result);
+        return result;
+    }
 
     void apply()
     {

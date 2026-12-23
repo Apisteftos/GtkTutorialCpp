@@ -159,6 +159,7 @@ int main(int argc, char* argv[])
 ```cpp
 // Tests for calculator.hpp. No window is needed.
 // The program returns 0 when all checks pass.
+#include <clocale>
 #include <print>
 #include <string>
 
@@ -201,6 +202,11 @@ static std::string keys(const std::string& sequence)
 
 int main()
 {
+    // A GTK program uses the locale of the user. With a German locale, the C
+    // functions expect "0,5" instead of "0.5". The calculator must not care.
+    // (If this locale is not installed, the call does nothing.)
+    std::setlocale(LC_ALL, "de_DE.UTF-8");
+
     expect("start", keys(""), "0");
     expect("digits", keys("123"), "123");
     expect("no leading zero", keys("007"), "7");
@@ -236,6 +242,7 @@ int main()
 // so it can be tested without a window (see calculator_test.cpp).
 #pragma once
 
+#include <charconv>
 #include <format>
 #include <string>
 
@@ -333,7 +340,14 @@ public:
 private:
     static constexpr std::size_t max_length = 14;
 
-    double value() const { return std::stod(m_text); }
+    // std::from_chars always reads "0.5" with a dot. std::stod would use the
+    // decimal separator of the user's locale and misread the text.
+    double value() const
+    {
+        double result = 0.0;
+        std::from_chars(m_text.data(), m_text.data() + m_text.size(), result);
+        return result;
+    }
 
     void apply()
     {
@@ -411,6 +425,12 @@ CTest runs. The test uses `std::format("{:.10g}")` inside the calculator, so
 **Style.** The classes `display`, `keypad` and `operator` are defined in
 [common/style.css](../common/style.css). `suggested-action` is the accent colour
 of the equals key.
+
+**Numbers and the locale.** A GTK program uses the language settings of the user. With a
+German locale, `std::stod("0.5")` stops at the dot, because it expects `0,5`. The calculator
+reads numbers with `std::from_chars`, which always uses the dot, and writes them with
+`std::format`, which also ignores the locale. The test switches to a German locale
+to prove it.
 
 ## Reference
 

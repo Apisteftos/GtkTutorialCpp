@@ -1,6 +1,7 @@
 // Tests for settings.hpp. No window is needed.
 // The program returns 0 when all checks pass.
 #include <filesystem>
+#include <locale>
 #include <fstream>
 #include <print>
 #include <string>
@@ -8,6 +9,14 @@
 #include "settings.hpp"
 
 static int failures = 0;
+
+// glibmm sets the C++ locale of a GTK program to the locale of the user.
+// In some languages numbers then get a thousands separator (1.000 or 1 000).
+// This facet does the same, so the tests find code that depends on the locale.
+struct GroupedNumbers : std::numpunct<char> {
+    char do_thousands_sep() const override { return '.'; }
+    std::string do_grouping() const override { return "\3"; }
+};
 
 static void expect(const std::string& what, bool ok)
 {
@@ -19,6 +28,8 @@ static void expect(const std::string& what, bool ok)
 
 int main()
 {
+    std::locale::global(std::locale(std::locale::classic(), new GroupedNumbers));
+
     // Round trip: what is saved can be loaded again.
     const auto folder = std::filesystem::temp_directory_path() / "gtktutorial_settings_test";
     std::filesystem::remove_all(folder);
@@ -28,7 +39,7 @@ int main()
     original.dark = true;
     original.text_size = 31;
     original.greeting = "Good morning = welcome";
-    original.width = 700;
+    original.width = 1700;
     original.height = 500;
 
     expect("save creates the folder and file", app::save(original, file));
@@ -36,7 +47,7 @@ int main()
     expect("dark survives", loaded.dark);
     expect("text size survives", loaded.text_size == 31);
     expect("greeting with '=' survives", loaded.greeting == "Good morning = welcome");
-    expect("size survives", loaded.width == 700 && loaded.height == 500);
+    expect("size survives", loaded.width == 1700 && loaded.height == 500);
     std::filesystem::remove_all(folder);
 
     // A missing file gives the defaults.

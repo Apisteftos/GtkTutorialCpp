@@ -1,5 +1,6 @@
 // Tests for calculator.hpp. No window is needed.
 // The program returns 0 when all checks pass.
+#include <clocale>
 #include <print>
 #include <string>
 
@@ -42,6 +43,11 @@ static std::string keys(const std::string& sequence)
 
 int main()
 {
+    // A GTK program uses the locale of the user. With a German locale, the C
+    // functions expect "0,5" instead of "0.5". The calculator must not care.
+    // (If this locale is not installed, the call does nothing.)
+    std::setlocale(LC_ALL, "de_DE.UTF-8");
+
     expect("start", keys(""), "0");
     expect("digits", keys("123"), "123");
     expect("no leading zero", keys("007"), "7");
