@@ -86,3 +86,17 @@ button.operator {
 button.operator:hover {
     background-color: alpha(#2563eb, 0.32);
 }
+
+/* --- Input widgets (04) --- */
+switch:checked {
+    background-image: none;
+    background-color: #2563eb;
+}
+
+check:checked,
+radio:checked {
+    background-image: none;
+    background-color: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}

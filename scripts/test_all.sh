@@ -101,7 +101,14 @@ scan() { # scan <label> <extended regex>
     fi
 }
 scan "a forbidden word" '[C]laude|[A]nthropic|\b[A]I\b'
-scan "an email address" '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]+'
+# Addresses on the reserved example domains are fine as sample data.
+emails=$(echo "$files" | xargs grep -InoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]+' 2> /dev/null \
+         | grep -vE '@example\.(org|com|net)\.?$' || true)
+if [ -n "$emails" ]; then
+    echo "found an email address:"
+    echo "$emails"
+    false
+fi
 scan "an IP address" '\b([0-9]{1,3}\.){3}[0-9]{1,3}\b'
 scan "a home folder path" '/home/[a-z]|/Users/[A-Za-z]'
 for secret in "$(git config user.name || true)" "$(git config user.email | cut -d@ -f1 || true)" \

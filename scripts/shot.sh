@@ -33,7 +33,14 @@ run() {
     pid=$!
     wid=""
     for _ in $(seq 1 50); do
-        wid=$(xdotool search --pid "$pid" 2> /dev/null | tail -n 1 || true)
+        # The program also owns a tiny helper window; take the real one.
+        wid=""
+        for candidate in $(xdotool search --pid "$pid" 2> /dev/null || true); do
+            width=$(xdotool getwindowgeometry "$candidate" | sed -n 's/.*Geometry: \([0-9]*\)x.*/\1/p')
+            if [ "${width:-0}" -gt 100 ]; then
+                wid=$candidate
+            fi
+        done
         [ -n "$wid" ] && break
         sleep 0.1
     done
