@@ -123,3 +123,26 @@ columnview listview row:selected:focus {
 .zoom-3 { font-size: 16px; }
 .zoom-4 { font-size: 20px; }
 .zoom-5 { font-size: 26px; }
+
+/* --- Themes (07) --- */
+.tag {
+    background-color: alpha(#2563eb, 0.2);
+    border-radius: 9999px;
+    padding: 2px 12px;
+    font-weight: 600;
+}
+
+progressbar progress {
+    background-image: none;
+    background-color: #2563eb;
+    border-radius: 9999px;
+}
+
+progressbar trough {
+    border-radius: 9999px;
+}
+
+scale highlight {
+    background-image: none;
+    background-color: #2563eb;
+}
