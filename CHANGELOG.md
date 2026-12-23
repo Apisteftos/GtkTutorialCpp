@@ -5,10 +5,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
-- Overview screenshots in the README (`docs/overview.png`, `docs/dark.png`).
-- This changelog.
-
 ## [1.0.0] - 2026-12-23
 
 ### Added
@@ -34,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   every app under Xvfb, CTest, a check that the md files match the sources, inspection of the
   `.deb` files and a scan for personal data.
 - `scripts/shot.sh` for screenshots with `xdotool`, and `scripts/check_md.py` for the md check.
+- Overview screenshots in the README (`docs/overview.png`, `docs/dark.png`) and this changelog.
 
 ### Fixed
 - Numbers in saved files and in the calculator no longer depend on the language settings of the
