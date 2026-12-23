@@ -13,7 +13,7 @@ cd "$root"
 if [ "${1:-}" = "--run-app" ]; then
     exe=$2
     log=$3
-    export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1
+    export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1
     "$exe" > "$log" 2>&1 &
     pid=$!
     sleep 5

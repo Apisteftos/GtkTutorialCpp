@@ -25,7 +25,7 @@ mode=${3:-light}
 actions=$SHOT_ACTIONS
 
 run() {
-    export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1
+    export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1
     if [ "$mode" = dark ]; then
         export GTK_THEME=Adwaita:dark
     fi

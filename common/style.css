@@ -100,3 +100,19 @@ radio:checked {
     border-color: #2563eb;
     color: #ffffff;
 }
+
+/* --- Lists and tables (05) --- */
+.list-card {
+    border: 1px solid alpha(currentColor, 0.14);
+    border-radius: 12px;
+}
+
+.cell {
+    padding: 0 12px;
+}
+
+columnview listview row:selected,
+columnview listview row:selected:focus {
+    background-color: #2563eb;
+    color: #ffffff;
+}
