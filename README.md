@@ -5,6 +5,12 @@ Small examples for GTK 4 desktop apps with gtkmm 4 (4.10 or newer), C++23 and CM
 Each folder teaches one idea, has its own `CMakeLists.txt` and a `<topic>_example.md`
 with the goal, screenshot, full code, explanation and reference.
 
+![All examples](docs/overview.png)
+
+Dark mode (examples 07 to 11 have a switch in the header bar):
+
+![Dark mode](docs/dark.png)
+
 | Folder | Topic |
 | --- | --- |
 | [01_first_window](01_first_window/first_window_example.md) | Application, window, header bar |
@@ -46,6 +52,10 @@ the sources, builds the `.deb` of folder 10 and scans the files for personal dat
 It needs `xvfb-run`, `python3`, `dpkg-deb`, `dpkg-shlibdeps` and `file`.
 
 `scripts/shot.sh` starts an example under Xvfb, replays `xdotool` actions and saves a screenshot.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
