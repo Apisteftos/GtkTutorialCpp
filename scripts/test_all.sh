@@ -14,7 +14,7 @@ if [ "${1:-}" = "--run-app" ]; then
     exe=$2
     log=$3
     export XDG_CONFIG_HOME=$root/build-test/xdg-config XDG_DATA_HOME=$root/build-test/xdg-data
-    export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_DEBUG=no-portals
+    export GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 GTK_A11Y=none LIBGL_ALWAYS_SOFTWARE=1 GDK_DEBUG=no-portals
     "$exe" > "$log" 2>&1 &
     pid=$!
     sleep 5

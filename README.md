@@ -43,7 +43,7 @@ scripts/test_all.sh
 The script builds everything with warnings as errors (all examples together and each folder on its
 own), starts each app under Xvfb, runs the unit tests, checks that the code in the md files matches
 the sources, builds the `.deb` of folder 10 and scans the files for personal data.
-It needs `xvfb-run`, `python3`, `dpkg-deb` and `dpkg-shlibdeps`.
+It needs `xvfb-run`, `python3`, `dpkg-deb`, `dpkg-shlibdeps` and `file`.
 
 `scripts/shot.sh` starts an example under Xvfb, replays `xdotool` actions and saves a screenshot.
 
